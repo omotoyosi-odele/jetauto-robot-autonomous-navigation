@@ -1,4 +1,4 @@
-# JetAuto Square Pattern Controller
+# Holonomic Robot Motion Control with ROS & Gazebo
 
 This ROS package provides control scripts to navigate a JetAuto robot (equipped with Mecanum wheels) through a precise 1-meter square pattern. The project explores both **open-loop** (time-based) and **closed-loop** (odometry-based) control strategies, highlighting the differences between simulated environments (Gazebo) and physical hardware.
 
