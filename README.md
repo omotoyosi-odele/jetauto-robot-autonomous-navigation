@@ -32,7 +32,7 @@ These are standalone ROS 1 (rospy) scripts. Run them on a machine with ROS Noeti
 
 ```bash
 git clone https://github.com/omotoyosi-odele/jetauto-robot-autonomous-navigation.git
-cd holonomic-robot-motion-control
+cd jetauto-robot-autonomous-navigation
 source /opt/ros/noetic/setup.bash   # use melodic instead of noetic if that's your ROS version
 ```
 ## Scripts Included
