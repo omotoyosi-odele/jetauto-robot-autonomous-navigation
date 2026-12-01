@@ -1,8 +1,13 @@
-# Holonomic Robot Motion Control with ROS & Gazebo
+# JetAuto Robotics: Motion Control to Autonomous Navigation
 
-This ROS package provides control scripts to navigate a JetAuto robot (equipped with Mecanum wheels) through a precise 1-meter square pattern. The project explores both **open-loop** (time-based) and **closed-loop** (odometry-based) control strategies, highlighting the differences between simulated environments (Gazebo) and physical hardware.
+Two projects on a physical JetAuto robot with Mecanum wheels, using ROS 1:
 
-## Demo: real robot
+1. **Motion control:** drive a precise 1-meter square, comparing open-loop (time-based) and closed-loop (odometry-based) control in Gazebo and on the real robot, where wheel slip breaks the simulation's assumptions.
+2. **Autonomous navigation:** localize on a LiDAR map with AMCL and drive a multi-waypoint route with move_base, including obstacle avoidance.
+
+## Part 1: Holonomic Motion Control
+
+## Demo: Real Robot
 
 https://github.com/user-attachments/assets/dee72d9c-f8a9-496a-aca4-2c83860a4cd7
 
@@ -102,3 +107,54 @@ python3 jetauto_open_loop.py
 
 * **SyntaxError / TF Import Error:**
 * Ensure the shebang at the top of the file is `#!/usr/bin/env python` and includes `# -*- coding: utf-8 -*-` to handle ROS's default Python 2 environment smoothly.
+
+
+---
+
+## Part 2: Autonomous Waypoint Navigation (Real Robot)
+
+The second project moves from hand-tuned motion to autonomous navigation. The physical JetAuto localizes itself on a pre-built LiDAR map and drives through a sequence of waypoints using the ROS navigation stack (AMCL + move_base). Both recordings are RViz running on the robot, viewed over a remote connection.
+
+### Demo: Four-Waypoint Route
+
+
+
+https://github.com/user-attachments/assets/e84f06d9-d07c-4232-8d4e-f848c76f4934
+
+
+
+### Demo: Automatic Localization, then Navigation with Obstacles
+
+
+
+https://github.com/user-attachments/assets/954ca207-f230-4168-8fa1-ddbee79ba8c6
+
+
+
+### How it works
+
+* **Initial pose:** `waypoint_navigation_local.py` publishes a starting pose estimate, with position uncertainty, to AMCL on `/initialpose`.
+* **Localization:** The robot rotates in place five times so its laser scans can be matched against the map and AMCL's particle cloud converges on its true pose.
+* **Navigation:** Each waypoint (x, y, yaw) is sent to move_base. The global planner plans a route on the static map, and the local planner follows it while steering around obstacles in the local costmap.
+* **Sequencing:** The script listens to `/move_base/result`. On success it waits two seconds and sends the next waypoint. If a goal is aborted, rejected or lost, it stops the sequence and logs a warning. Each goal is shown in RViz as a flag marker.
+
+### Scripts
+
+* `waypoint_navigation.py`: basic version. Assumes the robot has already been localized by hand in RViz (2D Pose Estimate) and sends the waypoints in order.
+* `waypoint_navigation_local.py`: full version. Sets the initial pose, runs the localization rotations, then drives the four-waypoint route.
+
+### Running it
+
+With the JetAuto navigation stack (map, AMCL and move_base) running on the robot, and the robot's `jetauto_sdk` package available:
+
+```bash
+python3 waypoint_navigation_local.py
+```
+
+Press **Enter** once to start localization and again to start navigation. The waypoints and starting pose are set for this project's map. For a different map, change the `waypoints` list and the `set_initial_pose(...)` call, using RViz's **Publish Point** tool to read coordinates.
+
+---
+
+## Credits
+
+Built for AIG240 (Robotics) at Seneca Polytechnic, Winter 2026. Code was written with AI assistance (Gemini for Part 1, Claude Opus for Part 2). I ran, debugged and tuned everything on the physical robot.
