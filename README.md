@@ -2,6 +2,12 @@
 
 This ROS package provides control scripts to navigate a JetAuto robot (equipped with Mecanum wheels) through a precise 1-meter square pattern. The project explores both **open-loop** (time-based) and **closed-loop** (odometry-based) control strategies, highlighting the differences between simulated environments (Gazebo) and physical hardware.
 
+## Demo: real robot
+
+https://github.com/user-attachments/assets/dee72d9c-f8a9-496a-aca4-2c83860a4cd7
+
+
+
 ## Movement Pattern
 The robot executes the following sequence twice upon receiving user input:
 1. **Move Forward:** 1 meter.
@@ -15,32 +21,15 @@ The robot executes the following sequence twice upon receiving user input:
 * Python 2.7 or Python 3 (Scripts are written to be compatible with both)
 * `jetauto_description` and `jetauto_controller` packages (for physical robot or Gazebo simulation)
 
-## Installation & Setup
+## Setup
 
-1. **Clone/Place the package** into your Catkin workspace's `src` folder:
-   ```bash
-   cd ~/ros_ws/src
-   # Ensure the folder is named square_jetauto_control
+These are standalone ROS 1 (rospy) scripts. Run them on a machine with ROS Noetic or Melodic and the JetAuto packages installed: your computer for Gazebo, or the robot itself over SSH.
 
-```
-
-2. **Build the workspace:**
 ```bash
-cd ~/ros_ws
-catkin_make
-source devel/setup.bash
-
+git clone https://github.com/omotoyosi-odele/holonomic-robot-motion-control.git
+cd holonomic-robot-motion-control
+source /opt/ros/noetic/setup.bash   # use melodic instead of noetic if that's your ROS version
 ```
-
-
-3. **Make the scripts executable:**
-```bash
-chmod +x ~/ros_ws/src/square_jetauto_control/scripts/*.py
-
-```
-
-
-
 ## Scripts Included
 
 ### 1. `jetauto_closed_loop.py` (Best for Gazebo Simulation)
@@ -75,7 +64,7 @@ roslaunch jetauto_gazebo jetauto_world.launch  # (Or your specific launch comman
 
 2. In a new terminal, run the closed-loop script:
 ```bash
-rosrun square_jetauto_control jetauto_closed_loop.py
+python3 jetauto_closed_loop.py
 
 ```
 
@@ -93,7 +82,7 @@ roslaunch jetauto_controller jetauto_controller.launch
 
 2. In a new terminal, run the tuned open-loop script:
 ```bash
-rosrun square_jetauto_control jetauto_open_loop.py
+python3 jetauto_open_loop.py
 
 ```
 
