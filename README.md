@@ -31,7 +31,7 @@ The robot executes the following sequence twice upon receiving user input:
 These are standalone ROS 1 (rospy) scripts. Run them on a machine with ROS Noetic or Melodic and the JetAuto packages installed: your computer for Gazebo, or the robot itself over SSH.
 
 ```bash
-git clone https://github.com/omotoyosi-odele/holonomic-robot-motion-control.git
+git clone https://github.com/omotoyosi-odele/jetauto-robot-autonomous-navigation.git
 cd holonomic-robot-motion-control
 source /opt/ros/noetic/setup.bash   # use melodic instead of noetic if that's your ROS version
 ```
