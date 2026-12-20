@@ -170,6 +170,6 @@ Press **Enter** once to start localization and again to start navigation. The wa
 
 ---
 
-## Credits
+## Development Notes
 
-Built for AIG240 (Robotics) at Seneca Polytechnic, Winter 2026. Code was written with AI assistance (Gemini for Part 1, Claude Opus for Part 3). I ran, debugged and tuned everything on the physical robot.
+Developed with AI-assisted coding using Gemini and Claude. I tested, debugged and calibrated the control and navigation scripts on a physical JetAuto robot.
