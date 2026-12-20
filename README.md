@@ -1,4 +1,4 @@
-# JetAuto Robotics — From Motion Control to Autonomous Navigation
+# JetAuto Robotics - From Motion Control to Autonomous Navigation
 
 I used ROS 1 and Python to test motion control in Gazebo and on a physical JetAuto, map an indoor environment with LiDAR and navigate a four-waypoint route with obstacles.
 
