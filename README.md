@@ -1,9 +1,12 @@
-# JetAuto Robotics: Motion Control to Autonomous Navigation
+# JetAuto Robotics — From Motion Control to Autonomous Navigation
 
-Two projects on a physical JetAuto robot with Mecanum wheels, using ROS 1:
+I used ROS 1 and Python to test motion control in Gazebo and on a physical JetAuto, map an indoor environment with LiDAR and navigate a four-waypoint route with obstacles.
 
-1. **Motion control:** drive a precise 1-meter square, comparing open-loop (time-based) and closed-loop (odometry-based) control in Gazebo and on the real robot, where wheel slip breaks the simulation's assumptions.
-2. **Autonomous navigation:** localize on a LiDAR map with AMCL and drive a multi-waypoint route with move_base, including obstacle avoidance.
+| Experiment | Implementation |
+|---|---|
+| Motion control | [Compare timed commands with odometry feedback](motion_control/) |
+| SLAM | [Explore six maps and their ROS metadata](slam_mapping/) |
+| Navigation | [Automate localization and waypoint sequencing](autonomous_navigation/) |
 
 ## Part 1: Holonomic Motion Control
 
@@ -23,7 +26,7 @@ The robot executes the following sequence twice upon receiving user input:
 
 ## Prerequisites
 * ROS 1 (Melodic / Noetic)
-* Python 2.7 or Python 3 (Scripts are written to be compatible with both)
+* Python 3 with ROS bindings for the selected distribution
 * `jetauto_description` and `jetauto_controller` packages (for physical robot or Gazebo simulation)
 
 ## Setup
@@ -41,7 +44,7 @@ source /opt/ros/noetic/setup.bash   # use melodic instead of noetic if that's yo
 
 Uses Proportional (P) control and subscribes to the `/odom` topic to calculate exact positions and headings.
 
-* **Why use this?** In Gazebo, odometry is mathematically perfect. This script continuously corrects its trajectory, resulting in a flawless 1-meter square.
+* **Why use this?** In Gazebo, the controller uses odometry feedback to correct deviations from the planned square.
 * **Topics Used:** Subscribes to `/odom` (or `/jetauto_controller/odom`), Publishes to `/cmd_vel` (or `/jetauto_controller/cmd_vel`).
 
 ### 2. `jetauto_open_loop.py` (Best for Physical Robot)
@@ -69,7 +72,7 @@ roslaunch jetauto_gazebo jetauto_world.launch  # (Or your specific launch comman
 
 2. In a new terminal, run the closed-loop script:
 ```bash
-python3 jetauto_closed_loop.py
+python3 motion_control/jetauto_closed_loop.py
 
 ```
 
@@ -87,7 +90,7 @@ roslaunch jetauto_controller jetauto_controller.launch
 
 2. In a new terminal, run the tuned open-loop script:
 ```bash
-python3 jetauto_open_loop.py
+python3 motion_control/jetauto_open_loop.py
 
 ```
 
@@ -102,18 +105,30 @@ python3 jetauto_open_loop.py
 
 
 * **Robot doesn't move but the script says it is running:**
-* Verify the velocity publisher topic. Change `/cmd_vel` to `/jetauto_controller/cmd_vel` in the Python script to match the robot's hardware driver.
+* Verify that the driver listens on the configured velocity topic, `/jetauto_controller/cmd_vel`.
 
 
 * **SyntaxError / TF Import Error:**
-* Ensure the shebang at the top of the file is `#!/usr/bin/env python` and includes `# -*- coding: utf-8 -*-` to handle ROS's default Python 2 environment smoothly.
+* Run the scripts with Python 3. Source the ROS environment and verify that `python3 -c "import rospy, tf"` succeeds.
 
 
 ---
 
-## Part 2: Autonomous Waypoint Navigation (Real Robot)
+## Part 2 — LiDAR SLAM and mapping
 
-The second project moves from hand-tuned motion to autonomous navigation. The physical JetAuto localizes itself on a pre-built LiDAR map and drives through a sequence of waypoints using the ROS navigation stack (AMCL + move_base). Both recordings are RViz running on the robot, viewed over a remote connection.
+I tested GMapping and Cartographer and tracked the evolving occupancy grid in RViz. I compared the continuity of corridor walls and the extent of free space across the saved maps. Each cell represents 2.5 cm on the floor.
+
+| Zone 04 | Zone 05 |
+|---|---|
+| ![Corridor outline](assets/zone_map_04.png) | ![Corridor with additional scan rays](assets/zone_map_05.png) |
+
+Zone 04 shows a cleaner corridor outline. The saved metadata does not tie either grid to a specific algorithm.
+
+[Watch the RViz mapping clip](assets/mapping.mp4) · [View all six maps and download the PGM and YAML pairs](slam_mapping/README.md)
+
+## Part 3: Autonomous Waypoint Navigation (Real Robot)
+
+The physical JetAuto localizes itself on a saved LiDAR map and drives through a sequence of waypoints using the ROS navigation stack (AMCL + move_base). Both recordings are RViz running on the robot, viewed over a remote connection.
 
 ### Demo: Four-Waypoint Route
 
@@ -148,7 +163,7 @@ https://github.com/user-attachments/assets/954ca207-f230-4168-8fa1-ddbee79ba8c6
 With the JetAuto navigation stack (map, AMCL and move_base) running on the robot, and the robot's `jetauto_sdk` package available:
 
 ```bash
-python3 waypoint_navigation_local.py
+python3 autonomous_navigation/waypoint_navigation_local.py
 ```
 
 Press **Enter** once to start localization and again to start navigation. The waypoints and starting pose are set for this project's map. For a different map, change the `waypoints` list and the `set_initial_pose(...)` call, using RViz's **Publish Point** tool to read coordinates.
@@ -157,4 +172,4 @@ Press **Enter** once to start localization and again to start navigation. The wa
 
 ## Credits
 
-Built for AIG240 (Robotics) at Seneca Polytechnic, Winter 2026. Code was written with AI assistance (Gemini for Part 1, Claude Opus for Part 2). I ran, debugged and tuned everything on the physical robot.
+Built for AIG240 (Robotics) at Seneca Polytechnic, Winter 2026. Code was written with AI assistance (Gemini for Part 1, Claude Opus for Part 3). I ran, debugged and tuned everything on the physical robot.

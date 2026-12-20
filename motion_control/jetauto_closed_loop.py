@@ -114,7 +114,7 @@ class JetAutoClosedLoop:
                 #raw_input("Press Enter to begin PERFECT Square Pattern...")
         #except EOFError:
             #pass
-    	try:
+        try:
             try:
                 # Try Python 2 first
                 raw_input("Press Enter to begin PERFECT Square Pattern...")
